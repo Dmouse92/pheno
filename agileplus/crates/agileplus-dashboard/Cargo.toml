@@ -1,0 +1,31 @@
+[package]
+name = "agileplus-dashboard"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "agileplus-dashboard"
+path = "src/main.rs"
+
+[lib]
+name = "agileplus_dashboard"
+path = "src/lib.rs"
+
+[dependencies]
+agileplus-domain = { path = "../agileplus-domain" }
+agileplus-fixtures = { path = "../agileplus-fixtures" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+axum = "0.7"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["fs"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+agileplus-telemetry = { path = "../agileplus-telemetry" }
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+askama = "0.12"
+sysinfo = "0.33"
+toml = "0.8"

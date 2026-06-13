@@ -1,6 +1,8 @@
 ../*
 ../.*
 *.toml
+!Cargo.toml
+!**/Cargo.toml
 *.yaml
 *.json
 !pyproject.toml

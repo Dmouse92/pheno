@@ -1,0 +1,103 @@
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.86"
+authors = ["Phenotype Team"]
+repository = "https://github.com/KooshaPari/phenotype-shared"
+description = "AgilePlus CLI and ecosystem"
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/agileplus-api",
+    "crates/agileplus-api-types",
+    "crates/agileplus-benchmarks",
+    "crates/agileplus-cache",
+    "crates/agileplus-cli",
+    "crates/agileplus-contract-tests",
+    "crates/agileplus-dashboard",
+    "crates/agileplus-domain",
+    "crates/agileplus-error-core",
+    "crates/agileplus-events",
+    "crates/agileplus-fixtures",
+    "crates/agileplus-git",
+    "crates/agileplus-github",
+    "crates/agileplus-graph",
+    "crates/agileplus-grpc",
+    "crates/agileplus-import",
+    "crates/agileplus-integration-tests",
+    "crates/agileplus-nats",
+    "crates/agileplus-p2p",
+    "crates/agileplus-plane",
+    "crates/agileplus-sqlite",
+    "crates/agileplus-subcmds",
+    "crates/agileplus-sync",
+    "crates/agileplus-telemetry",
+    "crates/agileplus-triage",
+    "crates/phenotype-error-core",
+    "crates/phenotype-health",
+
+    "rust",
+]
+
+[workspace.dependencies]
+# Core
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+tracing-opentelemetry = "0.28"
+async-trait = "0.1"
+uuid = { version = "1", features = ["v4", "serde"] }
+axum = "0.7"
+futures-util = "0.3"
+
+# OpenTelemetry
+opentelemetry = { version = "0.27", features = ["trace"] }
+opentelemetry_sdk = { version = "0.27", features = ["trace", "rt-tokio"] }
+opentelemetry-otlp = { version = "0.27", features = ["http-proto"] }
+
+# Internal crates
+agileplus-error-core = { path = "crates/agileplus-error-core" }
+agileplus-domain = { path = "crates/agileplus-domain" }
+agileplus-events = { path = "crates/agileplus-events" }
+agileplus-sync = { path = "crates/agileplus-sync" }
+agileplus-sqlite = { path = "crates/agileplus-sqlite" }
+agileplus-git = { path = "crates/agileplus-git" }
+agileplus-triage = { path = "crates/agileplus-triage" }
+agileplus-plane = { path = "crates/agileplus-plane" }
+agileplus-subcmds = { path = "crates/agileplus-subcmds" }
+agileplus-p2p = { path = "crates/agileplus-p2p" }
+agileplus-telemetry = { path = "crates/agileplus-telemetry" }
+agileplus-api = { path = "crates/agileplus-api" }
+agileplus-api-types = { path = "crates/agileplus-api-types" }
+agileplus-dashboard = { path = "crates/agileplus-dashboard" }
+agileplus-graph = { path = "crates/agileplus-graph" }
+agileplus-github = { path = "crates/agileplus-github" }
+agileplus-nats = { path = "crates/agileplus-nats" }
+agileplus-benchmarks = { path = "crates/agileplus-benchmarks" }
+agileplus-contract-tests = { path = "crates/agileplus-contract-tests" }
+agileplus-cache = { path = "crates/agileplus-cache" }
+agileplus-import = { path = "crates/agileplus-import" }
+agileplus-integration-tests = { path = "crates/agileplus-integration-tests" }
+agileplus-grpc = { path = "crates/agileplus-grpc" }
+agileplus-cli = { path = "crates/agileplus-cli" }
+agileplus-fixtures = { path = "crates/agileplus-fixtures" }
+agileplus-proto = { path = "rust" }
+phenotype-error-core = { path = "crates/phenotype-error-core" }
+phenotype-health = { path = "crates/phenotype-health" }
+
+
+[profile.dev]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

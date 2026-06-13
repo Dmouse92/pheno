@@ -5,7 +5,7 @@
 
 use agileplus_domain::domain::feature::Feature;
 use agileplus_domain::domain::state_machine::FeatureState;
-use agileplus_domain::domain::work_package::{WorkPackage, WpState};
+use agileplus_domain::domain::work_package::{WorkPackage, WpState, PrState};
 use chrono::Utc;
 
 /// Builder for constructing Feature test objects.
@@ -107,9 +107,13 @@ pub struct WorkPackageBuilder {
     feature_id: i64,
     title: String,
     sequence: i32,
-    summary: String,
     state: WpState,
     file_scope: Vec<String>,
+    acceptance_criteria: String,
+    agent_id: Option<String>,
+    pr_url: Option<String>,
+    pr_state: Option<PrState>,
+    worktree_path: Option<String>,
 }
 
 impl WorkPackageBuilder {
@@ -120,9 +124,13 @@ impl WorkPackageBuilder {
             feature_id,
             title: title.to_string(),
             sequence,
-            summary: String::new(),
             state: WpState::Planned,
             file_scope: Vec::new(),
+            acceptance_criteria: String::new(),
+            agent_id: None,
+            pr_url: None,
+            pr_state: None,
+            worktree_path: None,
         }
     }
 
@@ -138,9 +146,33 @@ impl WorkPackageBuilder {
         self
     }
 
-    /// Set the summary/description.
-    pub fn summary(mut self, summary: &str) -> Self {
-        self.summary = summary.to_string();
+    /// Set the acceptance criteria.
+    pub fn acceptance_criteria(mut self, criteria: &str) -> Self {
+        self.acceptance_criteria = criteria.to_string();
+        self
+    }
+
+    /// Set the agent ID.
+    pub fn agent_id(mut self, agent_id: &str) -> Self {
+        self.agent_id = Some(agent_id.to_string());
+        self
+    }
+
+    /// Set the PR URL.
+    pub fn pr_url(mut self, url: &str) -> Self {
+        self.pr_url = Some(url.to_string());
+        self
+    }
+
+    /// Set the PR state.
+    pub fn pr_state(mut self, state: PrState) -> Self {
+        self.pr_state = Some(state);
+        self
+    }
+
+    /// Set the worktree path.
+    pub fn worktree_path(mut self, path: &str) -> Self {
+        self.worktree_path = Some(path.to_string());
         self
     }
 
@@ -158,14 +190,24 @@ impl WorkPackageBuilder {
 
     /// Build the WorkPackage.
     pub fn build(self) -> WorkPackage {
+        let now = Utc::now();
         WorkPackage {
             id: self.id,
             feature_id: self.feature_id,
             title: self.title,
-            sequence: self.sequence,
-            summary: self.summary,
             state: self.state,
+            sequence: self.sequence,
             file_scope: self.file_scope,
+            acceptance_criteria: self.acceptance_criteria,
+            agent_id: self.agent_id,
+            pr_url: self.pr_url,
+            pr_state: self.pr_state,
+            worktree_path: self.worktree_path,
+            plane_sub_issue_id: None,
+            base_commit: None,
+            head_commit: None,
+            created_at: now,
+            updated_at: now,
         }
     }
 }
@@ -204,7 +246,7 @@ mod tests {
         let wp = WorkPackageBuilder::new(1, "Test WP", 1)
             .id(100)
             .state(WpState::Done)
-            .summary("This is a test")
+            .acceptance_criteria("This is a test")
             .with_file("src/lib.rs")
             .build();
 
@@ -212,7 +254,7 @@ mod tests {
         assert_eq!(wp.feature_id, 1);
         assert_eq!(wp.title, "Test WP");
         assert_eq!(wp.state, WpState::Done);
-        assert_eq!(wp.summary, "This is a test");
+        assert_eq!(wp.acceptance_criteria, "This is a test");
         assert_eq!(wp.file_scope, vec!["src/lib.rs"]);
     }
 

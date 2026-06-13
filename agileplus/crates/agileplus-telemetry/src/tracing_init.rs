@@ -12,7 +12,7 @@ pub fn init_tracing(service_name: &str, fallback_level: tracing::level_filters::
 
     let otlp_endpoint = std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT")
         .ok()
-        .or_else(|_| std::env::var("AGILEPLUS_OTLP_ENDPOINT").ok());
+        .or_else(|| std::env::var("AGILEPLUS_OTLP_ENDPOINT").ok());
 
     let subscriber = tracing_subscriber::registry()
         .with(env_filter)
