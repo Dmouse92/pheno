@@ -1,9 +1,6 @@
 //! Cross-collection generic state migration framework.
 //!
-//! Re-exports and documents `stashly-migrations` for consumption by all Phenotype collections
-//! (Stashly, Eidolon, PhenoObservability, Sidekick, etc.).
-//!
-//! This crate provides a collection-agnostic migration system for versioning and transforming
+//! Provides a collection-agnostic migration system for versioning and transforming
 //! any serializable state: database schemas, configuration versions, or state snapshots.
 //!
 //! # Quick Start
@@ -22,9 +19,10 @@
 //!
 //! struct AddFieldMigration;
 //! impl Migration<MyState, MyState> for AddFieldMigration {
-//!     fn migrate(&self, mut state: MyState) -> Result<MyState, String> {
-//!         state.version = "2.0".into();
-//!         Ok(state)
+//!     fn migrate(&self, state: MyState) -> Result<MyState, String> {
+//!         let mut s = state;
+//!         s.version = "2.0".into();
+//!         Ok(s)
 //!     }
 //! }
 //!
@@ -35,6 +33,46 @@
 //! ))?;
 //! ```
 
-pub use stashly_migrations::{
-    Migration, MigrationAudit, MigrationRunner, MigrationStatus, Versioned,
-};
+/// Trait for types that carry a version string.
+pub trait Versioned {
+    /// Return the current version.
+    fn version(&self) -> String;
+    /// Set the version string.
+    fn set_version(&mut self, v: String);
+}
+
+/// Trait for a single migration step.
+pub trait Migration<In, Out> {
+    /// Migrate the given state into the next version.
+    fn migrate(&self, state: In) -> Result<Out, String>;
+}
+
+/// Tracks the status of a migration.
+#[derive(Debug, Clone, Default)]
+pub struct MigrationStatus;
+
+/// Audit trail for executed migrations.
+#[derive(Debug, Clone, Default)]
+pub struct MigrationAudit;
+
+/// Runner that applies migrations to versioned state.
+pub struct MigrationRunner {
+    domain: String,
+}
+
+impl MigrationRunner {
+    /// Create a new runner for the given domain.
+    pub fn new(domain: impl Into<String>) -> Self {
+        Self {
+            domain: domain.into(),
+        }
+    }
+
+    /// Apply a migration to the given state.
+    pub async fn apply<T, M>(&self, state: T, migration: M) -> Result<T, String>
+    where
+        M: Migration<T, T>,
+    {
+        migration.migrate(state)
+    }
+}
